@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RegexLab — Regex Tester & Visual Explainer</title>
+
+  <!-- Social Meta -->
+  <meta name="description" content="Test, debug, and understand regular expressions instantly. Real-time highlighting, plain-English explanations, and a built-in cheatsheet." />
+  <meta property="og:title" content="RegexLab — Regex Tester & Visual Explainer" />
+  <meta property="og:description" content="Test, debug, and understand regular expressions instantly. Real-time highlighting, plain-English explanations, and a built-in cheatsheet." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="RegexLab — Regex Tester & Visual Explainer" />
+  <meta name="twitter:description" content="Test, debug, and understand regular expressions instantly. Real-time highlighting, plain-English explanations, and a built-in cheatsheet." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── CSS Variables ─────────────────────────────────────── */
+    :root {
+      --bg:          #0d0f14;
+      --bg2:         #13161e;
+      --bg3:         #1a1e28;
+      --bg4:         #222636;
+      --border:      #2a2f3f;
+      --border2:     #363d52;
+      --text:        #e8eaf0;
+      --text2:       #9ba3bf;
+      --text3:       #636a85;
+      --accent:      #7c6af7;
+      --accent2:     #5b4de0;
+      --accent3:     #a594ff;
+      --green:       #3ecf8e;
+      --red:         #f66b7a;
+      --yellow:      #f6c26b;
+      --cyan:        #4dd8e5;
+      --highlight-bg:#7c6af730;
+      --highlight-border: #7c6af7;
+      --match-colors: #7c6af7, #f66b7a, #3ecf8e, #f6c26b, #4dd8e5, #e07aff;
+      --radius:      10px;
+      --radius-sm:   6px;
+      --shadow:      0 4px 24px rgba(0,0,0,0.4);
+      --shadow-sm:   0 2px 8px rgba(0,0,0,0.3);
+      --transition:  0.2s ease;
+    }
+
+    [data-theme="light"] {
+      --bg:          #f4f5f9;
+      --bg2:         #ffffff;
+      --bg3:         #eceef5;
+      --bg4:         #e0e3ef;
+      --border:      #d0d4e8;
+      --border2:     #b8bdd4;
+      --text:        #1a1e2e;
+      --text2:       #4a5070;
+      --text3:       #8890aa;
+      --accent:      #6354e0;
+      --accent2:     #4d3fcc;
+      --accent3:     #7c6af7;
+      --highlight-bg:#6354e020;
+      --highlight-border: #6354e0;
+      --shadow:      0 4px 24px rgba(0,0,0,0.08);
+      --shadow-sm:   0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    /* ─── Reset & Base ──────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    code, pre, .mono {
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    }
+
+    /* ─── Scrollbar ─────────────────────────────────────────── */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg2); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text3); }
+
+    /* ─── Header ────────────────────────────────────────────── */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, var(--accent), var(--cyan));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      font-family: 'JetBrains Mono', monospace;
+      flex-shrink: 0;
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.3px;
+    }
+
+    .logo-text span {
+      background: linear-gradient(135deg, var(--accent3), var(--cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* ─── Buttons ───────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      font-family: 'Inter', sans-serif;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover {
+      background: var(--accent2);
+      border-color: var(--accent2);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px var(--accent)50;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text2);
+      border-color: var(--border);
+    }
+    .btn-ghost:hover {
+      background: var(--bg3);
+      color: var(--text);
+      border-color: var(--border2);
+    }
+
+    .btn-icon {
+      padding: 7px 9px;
+    }
+
+    .btn svg { flex-shrink: 0; }
+
+    /* ─── Layout ────────────────────────────────────────────── */
+    .app-layout {
+      display: grid;
+      grid-template-columns: 1fr 280px;
+      gap: 0;
+      height: calc(100vh - 65px);
+      overflow: hidden;
+    }
+
+    .main-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      overflow-y: auto;
+      padding: 20px;
+      padding-right: 12px;
+    }
+
+    .sidebar {
+      border-left: 1px solid var(--border);
+      overflow-y: auto;
+      background: var(--bg2);
+    }
+
+    /* ─── Cards ─────────────────────────────────────────────── */
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 14px;
+      transition: border-color var(--transition);
+    }
+
+    .card:hover { border-color: var(--border2); }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg3);
+    }
+
+    .card-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text3);
+    }
+
+    .card-body { padding: 16px; }
+
+    /* ─── Regex Input Area ──────────────────────────────────── */
+    .regex-wrapper {
+      display: flex;
+      align-items: center;
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      transition: border-color var(--transition), box-shadow var(--transition);
+      overflow: hidden;
+    }
+
+    .regex-wrapper:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent)25;
+    }
+
+    .regex-wrapper.error {
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px var(--red)20;
+    }
+
+    .regex-slash {
+      padding: 12px 4px 12px 14px;
+      color: var(--accent3);
+      font-size: 20px;
+      font-weight: 300;
+      user-select: none;
+      line-height: 1;
+    }
+
+    #regexInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      padding: 12px 4px;
+      min-width: 0;
+    }
+
+    .flags-wrapper {
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 2px;
+    }
+
+    .flag-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      border: 1px solid var(--border2);
+      background: var(--bg3);
+      color: var(--text3);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flag-btn:hover {
+      color: var(--accent3);
+      border-color: var(--accent);
+    }
+
+    .flag-btn.active {
+      background: var(--accent)25;
+      border-color: var(--accent);
+      color: var(--accent3);
+    }
+
+    /* ─── Status Bar ────────────────────────────────────────── */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 8px 0;
+      font-size: 12px;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .badge-match {
+      background: var(--green)20;
+      color: var(--green);
+      border: 1px solid var(--green)40;
+    }
+
+    .badge-error {
+      background: var(--red)20;
+      color: var(--red);
+      border: 1px solid var(--red)40;
+    }
+
+    .badge-no-match {
+      background: var(--text3)15;
+      color: var(--text3);
+      border: 1px solid var(--border);
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* ─── Test Area ─────────────────────────────────────────── */
+    #testText {
+      width: 100%;
+      min-height: 140px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      padding: 14px;
+      resize: vertical;
+      outline: none;
+      line-height: 1.7;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+
+    #testText:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent)20;
+    }
+
+    .highlighted-output {
+      min-height: 140px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      padding: 14px;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      word-break: break-all;
+      color: var(--text);
+      overflow-y: auto;
+      max-height: 300px;
+    }
+
+    .text-tabs {
+      display: flex;
+      gap: 2px;
+      margin-bottom: 10px;
+    }
+
+    .text-tab {
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      border: 1px solid transparent;
+      color: var(--text3);
+      transition: all var(--transition);
+    }
+
+    .text-tab.active {
+      background: var(--accent)20;
+      border-color: var(--accent)60;
+      color: var(--accent3);
+    }
+
+    .text-tab:hover:not(.active) {
+      background: var(--bg3);
+      color: var(--text2);
+    }
+
+    /* highlight marks */
+    mark {
+      border-radius: 3px;
+      padding: 1px 0;
+      color: #fff;
+    }
+
+    /* ─── Matches List ──────────────────────────────────────── */
+    .matches-container {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .match-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      border-left: 3px solid var(--accent);
+      font-size: 12.5px;
+      transition: border-color var(--transition);
+    }
+
+    .match-index {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text3);
+      padding: 2px 6px;
+      background: var(--bg4);
+      border-radius: 4px;
+      white-space: nowrap;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .match-value {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text);
+      word-break: break-all;
+      flex: 1;
+    }
+
+    .match-position {
+      font-size: 10px;
+      color: var(--text3);
+      white-space: nowrap;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .match-groups {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+    }
+
+    .group-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text3);
+      font-size: 13px;
+    }
+
+    .empty-state .empty-icon {
+      font-size: 28px;
+      margin-bottom: 8px;
+      opacity: 0.5;
+    }
+
+    /* ─── Explain Section ───────────────────────────────────── */
+    .explain-container {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .explain-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .explain-token {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--accent)20;
+      color: var(--accent3);
+      border: 1px solid var(--accent)40;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .explain-desc {
+      font-size: 13px;
+      color: var(--text2);
+      line-height: 1.5;
+    }
+
+    /* ─── Sidebar ───────────────────────────────────────────── */
+    .sidebar-section {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sidebar-section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .sidebar-section-title {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text3);
+    }
+
+    .sidebar-toggle { color: var(--text3); transition: transform var(--transition); }
+    .sidebar-section.open .sidebar-toggle { transform: rotate(180deg); }
+
+    .sidebar-section-body {
+      display: none;
+      padding: 4px 8px 12px;
+    }
+
+    .sidebar-section.open .sidebar-section-body { display: block; }
+
+    .cheat-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background var(--transition);
+    }
+
+    .cheat-item:hover { background: var(--bg3); }
+
+    .cheat-pattern {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent3);
+      flex-shrink: 0;
+    }
+
+    .cheat-desc {
+      font-size: 11.5px;
+      color: var(--text3);
+      text-align: right;
+      flex: 1;
+    }
+
+    .cheat-item:hover .cheat-desc { color: var(--text2); }
+
+    /* ─── Copy Toast ────────────────────────────────────────── */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      padding: 10px 18px;
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    #toast .toast-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+
+    /* ─── Gradient Accent Line ──────────────────────────────── */
+    .gradient-bar {
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--cyan), var(--accent3));
+      width: 100%;
+    }
+
+    /* ─── Mobile ────────────────────────────────────────────── */
+    @media (max-width: 768px) {
+      .app-layout {
+        grid-template-columns: 1fr;
+        height: auto;
+        overflow: visible;
+      }
+
+      .sidebar {
+        border-left: none;
+        border-top: 1px solid var(--border);
+      }
+
+      .main-panel { padding: 14px; }
+
+      .logo-text { font-size: 16px; }
+
+      header { padding: 12px 16px; }
+    }
+
+    /* ─── Inline flex helpers ───────────────────────────────── */
+    .flex { display: flex; }
+    .gap-2 { gap: 8px; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .flex-1 { flex: 1; }
+
+    /* ─── Spinner for invalid regex ────────────────────────── */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .pulsing { animation: pulse 1.2s ease infinite; }
+  </style>
+</head>
+<body>
+
+<div class="gradient-bar"></div>
+
+<!-- Header -->
+<header>
+  <a class="logo" href="#">
+    <div class="logo-icon">.*</div>
+    <span class="logo-text">Regex<span>Lab</span></span>
+  </a>
+  <div class="header-actions">
+    <button class="btn btn-ghost btn-icon" id="copyBtn" title="Copy regex">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+      </svg>
+      Copy
+    </button>
+    <button class="btn btn-ghost btn-icon" id="themeBtn" title="Toggle theme">
+      <svg id="themeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+        <line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- App Layout -->
+<div class="app-layout">
+
+  <!-- Main Panel -->
+  <div class="main-panel">
+
+    <!-- Regex Input Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Regular Expression</span>
+        <div id="statusBadge" class="status-badge badge-no-match">
+          <span class="badge-dot"></span>
+          <span id="statusText">Ready</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="regex-wrapper" id="regexWrapper">
+          <span class="regex-slash">/</span>
+          <input id="regexInput" type="text" autocomplete="off" autocorrect="off"
+                 autocapitalize="off" spellcheck="false"
+                 placeholder="Enter your regex pattern…" />
+          <span class="regex-slash">/</span>
+          <div class="flags-wrapper">
+            <button class="flag-btn active" data-flag="g" title="Global">g</button>
+            <button class="flag-btn active" data-flag="i" title="Case insensitive">i</button>
+            <button class="flag-btn" data-flag="m" title="Multiline">m</button>
+            <button class="flag-btn" data-flag="s" title="Dot matches newline">s</button>
+          </div>
+        </div>
+
+        <div class="status-bar">
+          <span id="matchCount" style="font-size:12px; color:var(--text3);">0 matches</span>
+          <span id="groupInfo" style="font-size:12px; color:var(--text3);"></span>
+          <span id="errorMsg" style="font-size:12px; color:var(--red);"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Test String Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Test String</span>
+        <div class="text-tabs">
+          <button class="text-tab active" data-tab="input">Edit</button>
+          <button class="text-tab" data-tab="highlight">Preview</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <textarea id="testText" spellcheck="false" placeholder="Enter test string here…">The quick brown fox jumps over the lazy dog.
+Hello World! Contact us at support@example.com or help@test.org
+Phone: +1 (555) 123-4567, Date: 2024-03-15
+URL: https://www.example.com/path?query=value&other=123
+IP: 192.168.1.100 — ZIP: 90210</textarea>
+        <div id="highlightedOutput" class="highlighted-output" style="display:none;"></div>
+      </div>
+    </div>
+
+    <!-- Matches Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Matches</span>
+        <span id="matchBadge" style="font-size:11px; color:var(--text3); font-weight:600;"></span>
+      </div>
+      <div class="card-body" style="padding: 10px;">
+        <div class="matches-container" id="matchesList">
+          <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <div>No matches yet. Enter a regex pattern above.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Explain Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Explain This Regex</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+      </div>
+      <div class="card-body" style="padding:10px;">
+        <div class="explain-container" id="explainContainer">
+          <div class="empty-state">
+            <div class="empty-icon">💡</div>
+            <div>Type a regex to see a plain-English explanation.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-panel -->
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+
+    <!-- Anchors -->
+    <div class="sidebar-section open">
+      <div class="sidebar-section-header" onclick="toggleSection(this)">
+        <span class="sidebar-section-title">Anchors</span>
+        <svg class="sidebar-toggle" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </div>
+      <div class="sidebar-section-body">
+        <div class="cheat-item" onclick="insertPattern('^')"><span class="cheat-pattern">^</span><span class="cheat-desc">Start of line</span></div>
+        <div class="cheat-item" onclick="insertPattern('$')"><span class="cheat-pattern">$</span><span class="cheat-desc">End of line</span></div>
+        <div class="cheat-item" onclick="insertPattern('\\b')"><span class="cheat-pattern">\b</span><span class="cheat-desc">Word boundary</span></div>
+        <div class="cheat-item" onclick="insertPattern('\\B')"><span class="cheat-pattern">\B</span><span class="cheat-desc">Non-word boundary</span></div>
+      </div>
+    </div>
+
+    <!-- Character Classes -->
+    <div class="sidebar-section open">
+      <div class="sidebar-section-header" onclick="toggleSection(this)">
+        <span class="sidebar-section-title">Character Classes</span>
+        <svg class="sidebar-toggle" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </div>
+      <div class="sidebar-section-body">
+        <div class="cheat-item" onclick="insertPattern('.')"><span class="cheat-pattern">.</span><span class="cheat-desc">Any character</span></div>
+        <div class="cheat-item" onclick="insertPattern('\\d')"><span class="cheat-pattern">\d</span><span class="cheat-desc">Digit [0-9]</span></div>
+        <div class="cheat-item" onclick="insertPattern('\\D')"><span class="cheat-pattern">\D</span><span class="cheat-desc">Non-digit</span></div>
+        <div class="cheat-item" onclick="insertPattern('\\w')"><span class="cheat-pattern">\w</span><span class="cheat-desc">Word char [a-zA-Z0-9_]</span></div>
+        <div class="cheat-item" onclick="insertPattern('\\W')"><span class="cheat-pattern">\W</span><span class="cheat-desc">Non-word char</span></div>
+        <div class="cheat-item" onclick="insertPattern('\\s')"><span class="cheat-pattern">\s</span><span class="cheat-desc">Whitespace</span></div>
+        <div class="cheat-item" onclick="insertPattern('\\S')"><span class="cheat-pattern">\S</span><span class="cheat-desc">Non-whitespace</span></div>
+        <div class="cheat-item" onclick="insertPattern('[a-z]')"><span class="cheat-pattern">[a-z]</span><span class="cheat-desc">Lowercase letter</span></div>
+        <div class="cheat-item" onclick="insertPattern('[A-Z]')"><span class="cheat-pattern">[A-Z]</span><span class="cheat-desc">Uppercase letter</span></div>
+        <div class="cheat-item" onclick="insertPattern('[0-9]')"><span class="cheat-pattern">[0-9]</span><span class="cheat-desc">Any digit</span></div>
+      </div>
+    </div>
+
+    <!-- Quantifiers -->
+    <div class="sidebar-section open">
+      <div class="sidebar-section-header" onclick="toggleSection(this)">
+        <span class="sidebar-section-title">Quantifiers</span>
+        <svg class="sidebar-toggle" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </div>
+      <div class="sidebar-section-body">
+        <div class="cheat-item" onclick="insertPattern('*')"><span class="cheat-pattern">*</span><span class="cheat-desc">0 or more</span></div>
+        <div class="cheat-item" onclick="insertPattern('+')"><span class="cheat-pattern">+</span><span class="cheat-desc">1 or more</span></div>
+        <div class="cheat-item" onclick="insertPattern('?')"><span class="cheat-pattern">?</span><span class="cheat-desc">0 or 1 (optional)</span></div>
+        <div class="cheat-item" onclick="insertPattern('{3}')"><span class="cheat-pattern">{3}</span><span class="cheat-desc">Exactly 3</span></div>
+        <div class="cheat-item" onclick="insertPattern('{2,5}')"><span class="cheat-pattern">{2,5}</span><span class="cheat-desc">Between 2 and 5</span></div>
+        <div class="cheat-item" onclick="insertPattern('{2,}')"><span class="cheat-pattern">{2,}</span><span class="cheat-desc">2 or more</span></div>
+        <div class="cheat-item" onclick="insertPattern('*?')"><span class="cheat-pattern">*?</span><span class="cheat-desc">Lazy 0 or more</span></div>
+        <div class="cheat-item" onclick="insertPattern('+?')"><span class="cheat-pattern">+?</span><span class="cheat-desc">Lazy 1 or more</span></div>
+      </div>
+    </div>
+
+    <!-- Groups -->
+    <div class="sidebar-section open">
+      <div class="sidebar-section-header" onclick="toggleSection(this)">
+        <span class="sidebar-section-title">Groups</span>
+        <svg class="sidebar-toggle" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </div>
+      <div class="sidebar-section-body">
+        <div class="cheat-item" onclick="insertPattern('(abc)')"><span class="cheat-pattern">(abc)</span><span class="cheat-desc">Capture group</span></div>
+        <div class="cheat-item" onclick="insertPattern('(?:abc)')"><span class="cheat-pattern">(?:abc)</span><span class="cheat-desc">Non-capturing</span></div>
+        <div class="cheat-item" onclick="insertPattern('(?&lt;name&gt;abc)')"><span class="cheat-pattern">(?&lt;n&gt;abc)</span><span class="cheat-desc">Named group</span></div>
+        <div class="cheat-item" onclick="insertPattern('a|b')"><span class="cheat-pattern">a|b</span><span class="cheat-desc">a or b</span></div>
+        <div class="cheat-item" onclick="insertPattern('(?=abc)')"><span class="cheat-pattern">(?=abc)</span><span class="cheat-desc">Lookahead</span></div>
+        <div class="cheat-item" onclick="insertPattern('(?!abc)')"><span class="cheat-pattern">(?!abc)</span><span class="cheat-desc">Neg. lookahead</span></div>
+      </div>
+    </div>
+
+    <!-- Common Patterns -->
+    <div class="sidebar-section open">
+      <div class="sidebar-section-header" onclick="toggleSection(this)">
+        <span class="sidebar-section-title">Common Patterns</span>
+        <svg class="sidebar-toggle" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </div>
+      <div class="sidebar-section-body">
+        <div class="cheat-item" onclick="loadPreset('[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}')"><span class="cheat-pattern">email</span><span class="cheat-desc">Email address</span></div>
+        <div class="cheat-item" onclick="loadPreset('https?:\\/\\/[^\\s]+')"><span class="cheat-pattern">URL</span><span class="cheat-desc">HTTP/S URL</span></div>
+        <div class="cheat-item" onclick="loadPreset('\\b\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\b')"><span class="cheat-pattern">IPv4</span><span class="cheat-desc">IP address</span></div>
+        <div class="cheat-item" onclick="loadPreset('\\+?[\\d\\s\\-\\(\\)]{7,15}')"><span class="cheat-pattern">phone</span><span class="cheat-desc">Phone number</span></div>
+        <div class="cheat-item" onclick="loadPreset('\\d{4}-\\d{2}-\\d{2}')"><span class="cheat-pattern">date</span><span class="cheat-desc">YYYY-MM-DD date</span></div>
+        <div class="cheat-item" onclick="loadPreset('#[0-9a-fA-F]{3,6}')"><span class="cheat-pattern">hex</span><span class="cheat-desc">Hex color</span></div>
+        <div class="cheat-item" onclick="loadPreset('#\\w+')"><span class="cheat-pattern">hashtag</span><span class="cheat-desc">Hashtag</span></div>
+        <div class="cheat-item" onclick="loadPreset('@\\w+')"><span class="cheat-pattern">@mention</span><span class="cheat-desc">Twitter mention</span></div>
+        <div class="cheat-item" onclick="loadPreset('\\b[A-Z]{5}\\d{4}[A-Z]\\b')"><span class="cheat-pattern">PAN</span><span class="cheat-desc">PAN card (India)</span></div>
+        <div class="cheat-item" onclick="loadPreset('\\b\\d{5}(?:-\\d{4})?\\b')"><span class="cheat-pattern">ZIP</span><span class="cheat-desc">US ZIP code</span></div>
+      </div>
+    </div>
+
+  </div><!-- /sidebar -->
+
+</div><!-- /app-layout -->
+
+<!-- Toast -->
+<div id="toast"><span class="toast-dot"></span> <span id="toastMsg">Copied!</span></div>
+
+<script>
+  /* ─── State ───────────────────────────────────────────────── */
+  let activeFlags = new Set(['g', 'i']);
+  let activeTab = 'input';
+  let currentRegex = null;
+
+  const highlightColors = ['#7c6af7','#f66b7a','#3ecf8e','#f6c26b','#4dd8e5','#e07aff'];
+
+  /* ─── DOM refs ────────────────────────────────────────────── */
+  const regexInput        = document.getElementById('regexInput');
+  const testText          = document.getElementById('testText');
+  const highlightedOutput = document.getElementById('highlightedOutput');
+  const matchesList       = document.getElementById('matchesList');
+  const explainContainer  = document.getElementById('explainContainer');
+  const matchCount        = document.getElementById('matchCount');
+  const groupInfo         = document.getElementById('groupInfo');
+  const errorMsg          = document.getElementById('errorMsg');
+  const statusBadge       = document.getElementById('statusBadge');
+  const statusText        = document.getElementById('statusText');
+  const regexWrapper      = document.getElementById('regexWrapper');
+  const matchBadge        = document.getElementById('matchBadge');
+
+  /* ─── Flags ───────────────────────────────────────────────── */
+  document.querySelectorAll('.flag-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const flag = btn.dataset.flag;
+      if (activeFlags.has(flag)) {
+        activeFlags.delete(flag);
+        btn.classList.remove('active');
+      } else {
+        activeFlags.add(flag);
+        btn.classList.add('active');
+      }
+      runRegex();
+    });
+  });
+
+  /* ─── Tabs ────────────────────────────────────────────────── */
+  document.querySelectorAll('.text-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.text-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      activeTab = tab.dataset.tab;
+      if (activeTab === 'highlight') {
+        testText.style.display = 'none';
+        highlightedOutput.style.display = 'block';
+        renderHighlighted();
+      } else {
+        testText.style.display = 'block';
+        highlightedOutput.style.display = 'none';
+      }
+    });
+  });
+
+  /* ─── Main Regex Engine ───────────────────────────────────── */
+  function runRegex() {
+    const pattern = regexInput.value;
+    errorMsg.textContent = '';
+    regexWrapper.classList.remove('error');
+
+    if (!pattern) {
+      currentRegex = null;
+      setStatus('ready');
+      matchCount.textContent = '0 matches';
+      groupInfo.textContent = '';
+      matchesList.innerHTML = emptyState('🔍', 'No matches yet. Enter a regex pattern above.');
+      explainContainer.innerHTML = emptyState('💡', 'Type a regex to see a plain-English explanation.');
+      matchBadge.textContent = '';
+      if (activeTab === 'highlight') renderHighlighted();
+      return;
+    }
+
+    let flags = [...activeFlags].join('');
+    // always add 'd' for indices if supported
+    let regex;
+    try {
+      regex = new RegExp(pattern, flags + 'd');
+    } catch(_) {
+      try { regex = new RegExp(pattern, flags); } catch(e) {}
+    }
+
+    try {
+      regex = new RegExp(pattern, flags);
+      currentRegex = regex;
+    } catch (e) {
+      currentRegex = null;
+      regexWrapper.classList.add('error');
+      setStatus('error');
+      errorMsg.textContent = e.message;
+      matchCount.textContent = '';
+      groupInfo.textContent = '';
+      matchesList.innerHTML = emptyState('⚠️', 'Invalid regex: ' + escapeHtml(e.message));
+      explainContainer.innerHTML = emptyState('💡', 'Fix the regex to see an explanation.');
+      matchBadge.textContent = '';
+      if (activeTab === 'highlight') renderHighlighted();
+      return;
+    }
+
+    const text = testText.value;
+    const matches = findMatches(regex, pattern, text, flags);
+
+    matchCount.textContent = `${matches.length} match${matches.length !== 1 ? 'es' : ''}`;
+    matchBadge.textContent = matches.length > 0 ? `${matches.length} found` : '';
+
+    // Count capture groups
+    const groupCount = countGroups(pattern);
+    groupInfo.textContent = groupCount > 0 ? `· ${groupCount} group${groupCount !== 1 ? 's' : ''}` : '';
+
+    if (matches.length > 0) {
+      setStatus('match', matches.length);
+    } else {
+      setStatus('nomatch');
+    }
+
+    renderMatches(matches, groupCount);
+    renderExplain(pattern);
+    if (activeTab === 'highlight') renderHighlighted();
+  }
+
+  function findMatches(regex, pattern, text, flags) {
+    const results = [];
+    try {
+      if (flags.includes('g')) {
+        let m;
+        const re = new RegExp(pattern, flags);
+        while ((m = re.exec(text)) !== null) {
+          results.push({
+            value: m[0],
+            index: m.index,
+            end: m.index + m[0].length,
+            groups: m.slice(1),
+            namedGroups: m.groups || {}
+          });
+          if (m[0].length === 0) re.lastIndex++;
+          if (results.length > 500) break;
+        }
+      } else {
+        const re = new RegExp(pattern, flags);
+        const m = re.exec(text);
+        if (m) {
+          results.push({
+            value: m[0],
+            index: m.index,
+            end: m.index + m[0].length,
+            groups: m.slice(1),
+            namedGroups: m.groups || {}
+          });
+        }
+      }
+    } catch(e) {}
+    return results;
+  }
+
+  /* ─── Render Matches ──────────────────────────────────────── */
+  function renderMatches(matches, groupCount) {
+    if (!matches.length) {
+      matchesList.innerHTML = emptyState('🔍', 'No matches found. Try adjusting your pattern or test string.');
+      return;
+    }
+
+    matchesList.innerHTML = matches.map((m, i) => {
+      const color = highlightColors[i % highlightColors.length];
+      let groupsHtml = '';
+      if (m.groups && m.groups.some(g => g !== undefined)) {
+        groupsHtml = `<div class="match-groups">` +
+          m.groups.map((g, gi) => g !== undefined
+            ? `<span class="group-tag" style="background:${highlightColors[(gi+1)%highlightColors.length]}25;color:${highlightColors[(gi+1)%highlightColors.length]};border:1px solid ${highlightColors[(gi+1)%highlightColors.length]}40">$${gi+1}: ${escapeHtml(g)}</span>`
+            : ''
+          ).join('') +
+          Object.entries(m.namedGroups || {}).map(([k,v]) => v !== undefined
+            ? `<span class="group-tag" style="background:${color}25;color:${color};border:1px solid ${color}40">${k}: ${escapeHtml(v)}</span>`
+            : ''
+          ).join('') +
+        `</div>`;
+      }
+
+      return `<div class="match-item" style="border-left-color:${color}">
+        <span class="match-index">#${i+1}</span>
+        <div style="flex:1;min-width:0">
+          <div class="match-value">${escapeHtml(m.value) || '<span style="color:var(--text3)">empty match</span>'}</div>
+          ${groupsHtml}
+        </div>
+        <span class="match-position">${m.index}–${m.end}</span>
+      </div>`;
+    }).join('');
+  }
+
+  /* ─── Render Highlighted Output ───────────────────────────── */
+  function renderHighlighted() {
+    const text = testText.value;
+    if (!currentRegex || !text) {
+      highlightedOutput.textContent = text;
+      return;
+    }
+
+    const pattern = regexInput.value;
+    const flags = [...activeFlags].join('') + (activeFlags.has('g') ? '' : 'g');
+    let re;
+    try { re = new RegExp(pattern, flags.includes('g') ? flags : flags + 'g'); } catch(e) { highlightedOutput.textContent = text; return; }
+
+    const matches = findMatches(re, pattern, text, flags);
+    if (!matches.length) { highlightedOutput.textContent = text; return; }
+
+    let html = '';
+    let last = 0;
+    matches.forEach((m, i) => {
+      if (m.index > last) html += escapeHtml(text.slice(last, m.index));
+      const color = highlightColors[i % highlightColors.length];
+      html += `<mark style="background:${color}35;border-bottom:2px solid ${color};color:inherit">${escapeHtml(m.value)}</mark>`;
+      last = m.end;
+    });
+    html += escapeHtml(text.slice(last));
+    highlightedOutput.innerHTML = html;
+  }
+
+  /* ─── Explain Regex ───────────────────────────────────────── */
+  const TOKENS = [
+    // Anchors
+    { re: /^\^/,            token: '^',          desc: 'Start of line (or string)' },
+    { re: /^\$/,            token: '$',          desc: 'End of line (or string)' },
+    { re: /^\\b/,           token: '\\b',        desc: 'Word boundary — transition between \\w and \\W' },
+    { re: /^\\B/,           token: '\\B',        desc: 'Non-word boundary' },
+    { re: /^\\A/,           token: '\\A',        desc: 'Start of entire string' },
+    { re: /^\\Z/,           token: '\\Z',        desc: 'End of entire string' },
+
+    // Character classes
+    { re: /^\\d/,           token: '\\d',        desc: 'Any digit — equivalent to [0-9]' },
+    { re: /^\\D/,           token: '\\D',        desc: 'Any non-digit character' },
+    { re: /^\\w/,           token: '\\w',        desc: 'Word character — [a-zA-Z0-9_]' },
+    { re: /^\\W/,           token: '\\W',        desc: 'Non-word character' },
+    { re: /^\\s/,           token: '\\s',        desc: 'Whitespace — space, tab, newline, etc.' },
+    { re: /^\\S/,           token: '\\S',        desc: 'Non-whitespace character' },
+    { re: /^\\t/,           token: '\\t',        desc: 'Tab character' },
+    { re: /^\\n/,           token: '\\n',        desc: 'Newline character' },
+    { re: /^\\r/,           token: '\\r',        desc: 'Carriage return' },
+
+    // Escaped specials
+    { re: /^\\\./,          token: '\\.',        desc: 'Literal dot (period)' },
+    { re: /^\\\*/,          token: '\\*',        desc: 'Literal asterisk' },
+    { re: /^\\\+/,          token: '\\+',        desc: 'Literal plus sign' },
+    { re: /^\\\?/,          token: '\\?',        desc: 'Literal question mark' },
+    { re: /^\\\\/,          token: '\\\\',       desc: 'Literal backslash' },
+    { re: /^\\\[/,          token: '\\[',        desc: 'Literal opening bracket' },
+    { re: /^\\\]/,          token: '\\]',        desc: 'Literal closing bracket' },
+    { re: /^\\\(/,          token: '\\(',        desc: 'Literal opening parenthesis' },
+    { re: /^\\\)/,          token: '\\)',        desc: 'Literal closing parenthesis' },
+    { re: /^\\\{/,          token: '\\{',        desc: 'Literal opening brace' },
+    { re: /^\\\}/,          token: '\\}',        desc: 'Literal closing brace' },
+    { re: /^\\\^/,          token: '\\^',        desc: 'Literal caret' },
+    { re: /^\\\$/,          token: '\\$',        desc: 'Literal dollar sign' },
+    { re: /^\\\|/,          token: '\\|',        desc: 'Literal pipe character' },
+
+    // Character sets
+    { re: /^\[(\^?)([^\]]+)\]/,  token: null, desc: null, custom: (m) => {
+        const neg = m[1] === '^';
+        const content = m[2];
+        return {
+          token: m[0],
+          desc: neg
+            ? `Any character NOT in: ${describeCharSet(content)}`
+            : `Any character in: ${describeCharSet(content)}`
+        };
+      }
+    },
+
+    // Quantifiers (after checking escaped)
+    { re: /^\{(\d+),(\d+)\}/,    token: null, desc: null, custom: (m) => ({ token: m[0], desc: `Between ${m[1]} and ${m[2]} repetitions` }) },
+    { re: /^\{(\d+),\}/,         token: null, desc: null, custom: (m) => ({ token: m[0], desc: `${m[1]} or more repetitions` }) },
+    { re: /^\{(\d+)\}/,          token: null, desc: null, custom: (m) => ({ token: m[0], desc: `Exactly ${m[1]} repetition${m[1]==='1'?'':'s'}` }) },
+    { re: /^\*\?/,               token: '*?',             desc: 'Lazy: 0 or more (as few as possible)' },
+    { re: /^\+\?/,               token: '+?',             desc: 'Lazy: 1 or more (as few as possible)' },
+    { re: /^\?\?/,               token: '??',             desc: 'Lazy: 0 or 1 (prefer 0)' },
+    { re: /^\*/,                 token: '*',              desc: 'Greedy: 0 or more repetitions' },
+    { re: /^\+/,                 token: '+',              desc: 'Greedy: 1 or more repetitions' },
+    { re: /^\?/,                 token: '?',              desc: 'Optional: 0 or 1 occurrence' },
+
+    // Groups
+    { re: /^\(\?</,              token: '(?<name>…)',     desc: 'Named capture group' },
+    { re: /^\(\?:/,              token: '(?:…)',          desc: 'Non-capturing group — groups without creating a backreference' },
+    { re: /^\(\?=/,              token: '(?=…)',          desc: 'Positive lookahead — match if followed by this' },
+    { re: /^\(\?!/,              token: '(?!…)',          desc: 'Negative lookahead — match if NOT followed by this' },
+    { re: /^\(\?<=/,             token: '(?<=…)',         desc: 'Positive lookbehind — match if preceded by this' },
+    { re: /^\(\?<!/,             token: '(?<!…)',         desc: 'Negative lookbehind — match if NOT preceded by this' },
+    { re: /^\(/,                 token: '(…)',            desc: 'Capture group — captures the matched text as a backreference' },
+    { re: /^\)/,                 token: ')',              desc: 'Closes the preceding group' },
+
+    // Alternation
+    { re: /^\|/,                 token: '|',              desc: 'Alternation — match either the left or right expression' },
+
+    // Dot
+    { re: /^\./,                 token: '.',              desc: 'Any single character except newline (use \'s\' flag for newline too)' },
+  ];
+
+  function describeCharSet(content) {
+    const parts = [];
+    const ranges = content.replace(/\\d/g, '0-9').replace(/\\w/g, 'a-zA-Z0-9_').replace(/\\s/g, 'space/tab');
+    // show up to 40 chars
+    return `"${ranges.length > 40 ? ranges.slice(0,40)+'…' : ranges}"`;
+  }
+
+  function renderExplain(pattern) {
+    if (!pattern) {
+      explainContainer.innerHTML = emptyState('💡', 'Type a regex to see a plain-English explanation.');
+      return;
+    }
+
+    const tokens = tokenizeRegex(pattern);
+    if (!tokens.length) {
+      explainContainer.innerHTML = emptyState('💡', 'Could not parse this pattern. Try a simpler one.');
+      return;
+    }
+
+    // deduplicate consecutive identical tokens
+    const unique = [];
+    const seen = new Set();
+    for (const t of tokens) {
+      const key = t.token + '|' + t.desc;
+      if (!seen.has(key)) { seen.add(key); unique.push(t); }
+    }
+
+    explainContainer.innerHTML = unique.map(t =>
+      `<div class="explain-item">
+        <span class="explain-token">${escapeHtml(t.token)}</span>
+        <span class="explain-desc">${escapeHtml(t.desc)}</span>
+      </div>`
+    ).join('');
+  }
+
+  function tokenizeRegex(pattern) {
+    const results = [];
+    let i = 0;
+
+    while (i < pattern.length) {
+      let matched = false;
+
+      // skip literal chars inside []
+      // try each token rule
+      for (const rule of TOKENS) {
+        const sub = pattern.slice(i);
+        const m = sub.match(rule.re);
+        if (m) {
+          let tok;
+          if (rule.custom) {
+            tok = rule.custom(m);
+          } else {
+            tok = { token: rule.token, desc: rule.desc };
+          }
+          results.push(tok);
+          i += m[0].length;
+          matched = true;
+          break;
+        }
+      }
+
+      if (!matched) {
+        // literal character
+        const ch = pattern[i];
+        if (ch && ch !== ' ') {
+          results.push({ token: ch, desc: `Literal character "${ch}"` });
+        }
+        i++;
+      }
+    }
+
+    return results;
+  }
+
+  /* ─── Status ──────────────────────────────────────────────── */
+  function setStatus(type, count) {
+    statusBadge.className = 'status-badge';
+    switch(type) {
+      case 'ready':
+        statusBadge.classList.add('badge-no-match');
+        statusText.textContent = 'Ready';
+        break;
+      case 'match':
+        statusBadge.classList.add('badge-match');
+        statusText.textContent = `${count} match${count !== 1 ? 'es' : ''}`;
+        break;
+      case 'nomatch':
+        statusBadge.classList.add('badge-no-match');
+        statusText.textContent = 'No match';
+        break;
+      case 'error':
+        statusBadge.classList.add('badge-error');
+        statusText.textContent = 'Invalid';
+        break;
+    }
+  }
+
+  /* ─── Utilities ───────────────────────────────────────────── */
+  function countGroups(pattern) {
+    let count = 0;
+    const re = /(?<!\\)\((?!\?[=!<:]|\?<[=!]|\?')/g;
+    let m;
+    try {
+      while ((m = re.exec(pattern)) !== null) count++;
+    } catch(e) {}
+    return count;
+  }
+
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function emptyState(icon, msg) {
+    return `<div class="empty-state"><div class="empty-icon">${icon}</div><div>${escapeHtml(msg)}</div></div>`;
+  }
+
+  /* ─── Sidebar ─────────────────────────────────────────────── */
+  function toggleSection(header) {
+    header.closest('.sidebar-section').classList.toggle('open');
+  }
+
+  function insertPattern(pat) {
+    const el = regexInput;
+    const start = el.selectionStart;
+    const end   = el.selectionEnd;
+    const val   = el.value;
+    el.value = val.slice(0, start) + pat + val.slice(end);
+    el.setSelectionRange(start + pat.length, start + pat.length);
+    el.focus();
+    runRegex();
+  }
+
+  function loadPreset(pat) {
+    regexInput.value = pat;
+    regexInput.focus();
+    runRegex();
+    showToast('Pattern loaded!');
+  }
+
+  /* ─── Copy Button ─────────────────────────────────────────── */
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const flags = [...activeFlags].join('');
+    const text = `/${regexInput.value}/${flags}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!'));
+    } else {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Copied!');
+    }
+  });
+
+  /* ─── Theme Toggle ────────────────────────────────────────── */
+  const moonSVG = `<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>`;
+  const sunSVG  = `<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>`;
+
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const html = document.documentElement;
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    document.getElementById('themeIcon').innerHTML = isDark ? moonSVG : sunSVG;
+  });
+
+  /* ─── Toast ───────────────────────────────────────────────── */
+  let toastTimer;
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  /* ─── Event listeners ─────────────────────────────────────── */
+  regexInput.addEventListener('input', runRegex);
+  testText.addEventListener('input', runRegex);
+
+  /* ─── Initial run ─────────────────────────────────────────── */
+  regexInput.value = '[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}';
+  runRegex();
+</script>
+</body>
+</html>
